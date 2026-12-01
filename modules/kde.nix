@@ -29,6 +29,7 @@ in
   config.hardware.graphics.enable32Bit = true;
   config.hardware.bluetooth.enable = true;
   config.environment.plasma6.excludePackages = [
+    pkgs.kdePackages.baloo
     pkgs.kdePackages.discover
     pkgs.kdePackages.konsole
   ];
