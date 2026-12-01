@@ -3,6 +3,7 @@
   imports = [
     ../modules/firefox.nix
     ../modules/kde.nix
+    ../modules/obs-studio.nix
     ../modules/plymouth.nix
     ../modules/windows-remote.nix
   ];
@@ -122,13 +123,16 @@
     audacity_3
     blender
     cifs-utils
+    discord
     element-desktop
     freecad
     freetube
     libreoffice-qt6
     orca-slicer
+    rustdesk-flutter
     signal-desktop
     sops
+    spotifast
     spotify
     (if lib.versionOlder trilium-desktop.version "0.107.0" then
       (trilium-desktop.override { electron_44 = electron_45; }).overrideAttrs (_: {
@@ -139,6 +143,7 @@
         };
       })
     else trilium-desktop)
+    vlc
     vscode
     xhost
   ];

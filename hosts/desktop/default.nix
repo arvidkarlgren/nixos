@@ -22,6 +22,7 @@ in
 
   environment.systemPackages = [
     pkgs.cemu
+    pkgs.qbittorrent
     (pkgs.makeDesktopItem {
       name = "info.cemu.Cemu";
       desktopName = "Cemu";
