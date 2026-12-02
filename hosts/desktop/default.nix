@@ -17,6 +17,7 @@ in
     ./disko.nix
     ./hardware.nix
     ../../common/personal.nix
+    ../../modules/gamescope-session.nix
     ../../modules/steam.nix
   ];
 
@@ -46,6 +47,19 @@ in
 
   networking.hostName = "t1-nix";
 
+  services.power-profiles-daemon.enable = true;
+  systemd.services.default-performance-profile = {
+    description = "Set the default performance power profile";
+    wantedBy = [ "graphical.target" ];
+    requires = [ "power-profiles-daemon.service" ];
+    after = [ "power-profiles-daemon.service" ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      ExecStart = "${lib.getExe' config.services.power-profiles-daemon.package "powerprofilesctl"} set performance";
+    };
+  };
+
   boot.initrd.kernelModules = [ "amdgpu" ];
 
   systemd.services.sync-sddm-displays = {
@@ -67,8 +81,14 @@ in
       tmp="$(${pkgs.coreutils}/bin/mktemp /var/lib/sddm/.config/.kwinoutputconfig.XXXXXX)"
       trap '${pkgs.coreutils}/bin/rm -f "$tmp"' EXIT
       ${pkgs.util-linux}/bin/runuser -u arvid -- \
-        ${pkgs.jq}/bin/jq -e 'if type == "array" then . else error("Invalid KWin output configuration") end' \
-        "$source" > "$tmp"
+        ${pkgs.jq}/bin/jq -e '
+          if type == "array" then . else error("Invalid KWin output configuration") end
+          # SDDM runs an independent greeter per screen, so only keep the primary one enabled.
+          | map(if .name == "setups" then
+              .data |= map(.outputs |= (([.[] | select(.enabled) | .priority] | min) as $primary
+                | map(if .enabled and .priority != $primary then .enabled = false else . end)))
+            else . end)
+        ' "$source" > "$tmp"
       ${pkgs.coreutils}/bin/chown sddm:sddm "$tmp"
       ${pkgs.coreutils}/bin/chmod 600 "$tmp"
       ${pkgs.coreutils}/bin/mv -f "$tmp" "$target"
@@ -86,6 +106,23 @@ in
     fsType = "btrfs";
     options = [ "subvol=games" ];
   };
+
+  fileSystems."/home/bente/games" = {
+    device = "/dev/disk/by-uuid/6a87ec41-e917-4ba0-8658-6145d294ce06";
+    fsType = "btrfs";
+    options = [ "subvol=games-bente" ];
+  };
+
+  users.users.bente = {
+    isNormalUser = true;
+    home = "/home/bente";
+    createHome = true;
+    hashedPasswordFile = config.sops.secrets."passwords/bente".path;
+  };
+
+  systemd.tmpfiles.rules = [
+    "d /home/bente 0700 bente users -"
+  ];
 
   hardware.xone.enable = true;
 
@@ -107,6 +144,10 @@ in
     owner = "arvid";
     mode = "0400";
   }) // {
+    "passwords/bente" = {
+      sopsFile = ../../secrets/personal.yaml;
+      neededForUsers = true;
+    };
     "ssh/arvid" = {
       sopsFile = ../../secrets/hosts/desktop.yaml;
       path = "/home/arvid/.ssh/id_ed25519";

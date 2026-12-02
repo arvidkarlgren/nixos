@@ -33,6 +33,10 @@
 
   virtualisation.docker.enable = true;
 
+  services.flatpak.enable = true;
+
+  programs.gamescope.enable = true;
+
   networking.networkmanager = {
     enable = true;
     ensureProfiles = {
@@ -128,11 +132,11 @@
     freecad
     freetube
     libreoffice-qt6
+    mangohud
     orca-slicer
     rustdesk-flutter
     signal-desktop
     sops
-    spotifast
     spotify
     (if lib.versionOlder trilium-desktop.version "0.107.0" then
       (trilium-desktop.override { electron_44 = electron_45; }).overrideAttrs (_: {
