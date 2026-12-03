@@ -175,5 +175,16 @@ in
     };
   };
 
+  home-manager.users.arvid.programs.plasma.configFile."kwinrulesrc" = {
+    General.Order = "eed870c1-7b03-4810-80ee-4049d3712e24";
+    "eed870c1-7b03-4810-80ee-4049d3712e24" = {
+      Description = "Windows 11 RDP";
+      position = "1080,0";
+      positionrule = 3;
+      wmclass = "xfreerdp";
+      wmclassmatch = 1;
+    };
+  };
+
   system.stateVersion = "26.05";
 }

@@ -32,6 +32,13 @@
   ];
 
   virtualisation.docker.enable = true;
+  virtualisation.podman.enable = true;
+
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 30d";
+  };
 
   services.flatpak.enable = true;
 
@@ -137,6 +144,7 @@
     rustdesk-flutter
     signal-desktop
     sops
+    python3
     spotify
     (if lib.versionOlder trilium-desktop.version "0.107.0" then
       (trilium-desktop.override { electron_44 = electron_45; }).overrideAttrs (_: {
