@@ -35,7 +35,8 @@ in
     preferencesStatus = "user";
     preferences = {
       "sidebar.revamp" = true;
-      "sidebar.verticalTabs" = true;
+      # Setting this through Nix jumbles the toolbar after restart; toggling it in Firefox works.
+      # "sidebar.verticalTabs" = true;
       "sidebar.new-sidebar.has-used" = true;
       "sidebar.main.tools" = "";
       "sidebar.installed.extensions" = "{446900e4-71c2-419f-a6a7-df9c091e268b}";
