@@ -1,4 +1,23 @@
 { config, lib, pkgs, ... }:
+let
+  # Prefer local routes when the LAN overlaps the Tailscale-advertised 10.22.0.0/16 subnet.
+  syncLocalTailscaleRoute = pkgs.writeShellApplication {
+    name = "sync-local-tailscale-route";
+    runtimeInputs = [ pkgs.iproute2 pkgs.jq pkgs.util-linux ];
+    text = ''
+      exec 9>/run/sync-local-tailscale-route.lock
+      flock 9
+
+      ip -4 rule del priority 5260 to 10.22.0.0/16 lookup main suppress_prefixlength 0 2>/dev/null || true
+      if ip -j -4 address show up scope global | jq -e '
+        any(.[] | select(.ifname != "tailscale0") | .addr_info[]?;
+          .family == "inet" and (.local | startswith("10.22.")))
+      ' > /dev/null; then
+        ip -4 rule add priority 5260 to 10.22.0.0/16 lookup main suppress_prefixlength 0
+      fi
+    '';
+  };
+in
 {
   imports = [
     ../modules/firefox.nix
@@ -17,9 +36,15 @@
   home-manager.useUserPackages = true;
   home-manager.backupFileExtension = "backup";
 
-  home-manager.users.arvid = { config, ... }: {
+  home-manager.users.arvid = { config, lib, ... }: {
+    # Link writable OrcaSlicer profiles and seed its main config only if absent.
     xdg.configFile."OrcaSlicer/user".source =
       config.lib.file.mkOutOfStoreSymlink "/home/arvid/nixos/dotfiles/orcaslicer/user";
+
+    home.activation.seedOrcaSlicerConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      run mkdir -p ${lib.escapeShellArg "${config.xdg.configHome}/OrcaSlicer"}
+      run cp -n ${lib.escapeShellArg "${config.home.homeDirectory}/nixos/dotfiles/orcaslicer/OrcaSlicer.conf"} ${lib.escapeShellArg "${config.xdg.configHome}/OrcaSlicer/OrcaSlicer.conf"}
+    '';
 
     programs.plasma.shortcuts."org.kde.dolphin.desktop"."_launch" = "Meta+F";
   };
@@ -46,6 +71,7 @@
 
   networking.networkmanager = {
     enable = true;
+    dispatcherScripts = [ { source = lib.getExe syncLocalTailscaleRoute; } ];
     ensureProfiles = {
       environmentFiles = [ config.sops.secrets."wifi/networkmanager".path ];
       profiles.Grannens_Wifi = import ../modules/wifi-profile.nix {
@@ -59,6 +85,18 @@
   systemd.services.NetworkManager-ensure-profiles.restartTriggers = [
     config.sops.secrets."wifi/networkmanager".sopsFileHash
   ];
+
+  systemd.services.sync-local-tailscale-route = {
+    description = "Prefer local routes for the overlapping Tailscale subnet";
+    wantedBy = [ "multi-user.target" ];
+    after = [ "NetworkManager.service" ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      ExecStart = lib.getExe syncLocalTailscaleRoute;
+      ExecStop = "-${pkgs.iproute2}/bin/ip -4 rule del priority 5260 to 10.22.0.0/16 lookup main suppress_prefixlength 0";
+    };
+  };
 
   services.tailscale = {
     enable = true;
@@ -132,15 +170,28 @@
   environment.systemPackages = with pkgs; [
     alacritty
     audacity_3
+    bitwarden-cli
     blender
     cifs-utils
     discord
     element-desktop
     ffmpeg
+    filen-cli
+    # Filen 3.0.53 calls an Electron API removed in Electron 45.
+    (if filen-desktop.version == "3.0.53" then
+      filen-desktop.overrideAttrs (old: {
+        postPatch = old.postPatch + ''
+          substituteInPlace src/index.ts \
+            --replace-fail 'process.platform === "linux" ? app.isUnityRunning() : false' \
+              'process.platform === "linux" && typeof app.isUnityRunning === "function" ? app.isUnityRunning() : false'
+        '';
+      })
+    else filen-desktop)
     freecad
     freetube
     libreoffice-qt6
     mangohud
+    nextcloud-client
     orca-slicer
     rustdesk-flutter
     signal-desktop
@@ -202,5 +253,7 @@
     "d /home/arvid/.config/sops/age 0700 arvid users -"
     "d /home/arvid/.ssh 0700 arvid users -"
     "d /home/arvid/git - arvid users -"
+    "d /home/arvid/filerun 0700 arvid users -"
+    "d /home/arvid/filen 0700 arvid users -"
   ];
 }
