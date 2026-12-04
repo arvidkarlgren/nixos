@@ -136,6 +136,7 @@
     cifs-utils
     discord
     element-desktop
+    ffmpeg
     freecad
     freetube
     libreoffice-qt6
@@ -145,6 +146,7 @@
     signal-desktop
     sops
     python3
+    yt-dlp
     spotify
     (if lib.versionOlder trilium-desktop.version "0.107.0" then
       (trilium-desktop.override { electron_44 = electron_45; }).overrideAttrs (_: {
