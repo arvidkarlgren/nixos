@@ -5,6 +5,10 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
     nixpkgs-personal.url = "github:NixOS/nixpkgs/nixos-unstable";
 
+    nix-flatpak = {
+      url = "github:gmodena/nix-flatpak/?ref=v0.8.0";
+    };
+
     disko = {
       url = "github:nix-community/disko/latest";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -32,10 +36,11 @@
     };
   };
 
-  outputs = { nixpkgs-personal, disko, home-manager-personal, plasma-manager, sops-nix, ... }: {
+  outputs = { nixpkgs-personal, nix-flatpak, disko, home-manager-personal, plasma-manager, sops-nix, ... }: {
     nixosConfigurations = {
       desktop = nixpkgs-personal.lib.nixosSystem {
         system = "x86_64-linux";
+        specialArgs = { inherit nix-flatpak; };
         modules = [
           disko.nixosModules.disko
           home-manager-personal.nixosModules.home-manager
@@ -52,6 +57,7 @@
 
       laptop = nixpkgs-personal.lib.nixosSystem {
         system = "x86_64-linux";
+        specialArgs = { inherit nix-flatpak; };
         modules = [
           disko.nixosModules.disko
           home-manager-personal.nixosModules.home-manager

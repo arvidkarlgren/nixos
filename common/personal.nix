@@ -1,4 +1,4 @@
-{ config, lib, pkgs, ... }:
+{ config, lib, nix-flatpak, pkgs, ... }:
 let
   # Prefer local routes when the LAN overlaps the Tailscale-advertised 10.22.0.0/16 subnet.
   syncLocalTailscaleRoute = pkgs.writeShellApplication {
@@ -20,10 +20,14 @@ let
 in
 {
   imports = [
+    nix-flatpak.nixosModules.nix-flatpak
+    ../modules/fluxer.nix
     ../modules/firefox.nix
     ../modules/kde.nix
     ../modules/obs-studio.nix
     ../modules/plymouth.nix
+    ../modules/python.nix
+    ../modules/spotifast.nix
     ../modules/windows-remote.nix
   ];
 
@@ -37,7 +41,7 @@ in
   home-manager.backupFileExtension = "backup";
 
   home-manager.users.arvid = { config, lib, ... }: {
-    # Link writable OrcaSlicer profiles and seed its main config only if absent.
+    # Orcaslicer dotfiles
     xdg.configFile."OrcaSlicer/user".source =
       config.lib.file.mkOutOfStoreSymlink "/home/arvid/nixos/dotfiles/orcaslicer/user";
 
@@ -64,8 +68,6 @@ in
     dates = "weekly";
     options = "--delete-older-than 30d";
   };
-
-  services.flatpak.enable = true;
 
   programs.gamescope.enable = true;
 
@@ -189,14 +191,15 @@ in
     else filen-desktop)
     freecad
     freetube
+    inkscape
     libreoffice-qt6
+    faugus-launcher
     mangohud
     nextcloud-client
     orca-slicer
     rustdesk-flutter
     signal-desktop
     sops
-    python3
     yt-dlp
     spotify
     (if lib.versionOlder trilium-desktop.version "0.107.0" then

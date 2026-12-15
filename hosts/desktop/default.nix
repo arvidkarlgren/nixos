@@ -19,11 +19,13 @@ in
     ../../common/personal.nix
     ../../modules/gamescope-session.nix
     ../../modules/steam.nix
+    ../../modules/temp.nix
   ];
 
   environment.systemPackages = [
     pkgs.cemu
     pkgs.qbittorrent
+    pkgs.texliveFull
     (pkgs.makeDesktopItem {
       name = "info.cemu.Cemu";
       desktopName = "Cemu";
@@ -122,6 +124,7 @@ in
 
   systemd.tmpfiles.rules = [
     "d /home/bente 0700 bente users -"
+    "L+ /bin/bash - - - - ${pkgs.bashInteractive}/bin/bash"
   ];
 
   hardware.xone.enable = true;
@@ -179,6 +182,8 @@ in
     General.Order = "eed870c1-7b03-4810-80ee-4049d3712e24";
     "eed870c1-7b03-4810-80ee-4049d3712e24" = {
       Description = "Windows 11 RDP";
+      adaptivesync = false;
+      adaptivesyncrule = 2;
       position = "1080,0";
       positionrule = 3;
       wmclass = "xfreerdp";
