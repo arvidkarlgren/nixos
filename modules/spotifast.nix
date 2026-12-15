@@ -15,5 +15,5 @@
   };
 
   # This can be disabled after pairing Soloist.
-  # networking.firewall.allowedUDPPorts = [ 5353 ];
+  networking.firewall.allowedUDPPorts = [ 5353 ];
 }
