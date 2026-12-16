@@ -49,6 +49,11 @@ in
 
   networking.hostName = "t1-nix";
 
+  services.openssh.settings = {
+    PermitRootLogin = "yes";
+    PasswordAuthentication = true;
+  };
+
   services.power-profiles-daemon.enable = true;
   systemd.services.default-performance-profile = {
     description = "Set the default performance power profile";

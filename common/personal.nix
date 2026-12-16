@@ -216,6 +216,8 @@ in
     xhost
   ];
 
+  users.mutableUsers = false;
+
   users.users.arvid = {
     isNormalUser = true;
     home = "/home/arvid";
@@ -228,6 +230,12 @@ in
     neededForUsers = true;
   };
   users.users.arvid.hashedPasswordFile = config.sops.secrets."passwords/arvid".path;
+
+  sops.secrets."passwords/root" = {
+    sopsFile = ../secrets/personal.yaml;
+    neededForUsers = true;
+  };
+  users.users.root.hashedPasswordFile = config.sops.secrets."passwords/root".path;
 
   sops.secrets."smb/credentials" = {
     sopsFile = ../secrets/personal.yaml;
