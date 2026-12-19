@@ -184,7 +184,7 @@ in
   };
 
   home-manager.users.arvid.programs.plasma.configFile."kwinrulesrc" = {
-    General.Order = "eed870c1-7b03-4810-80ee-4049d3712e24";
+    General.Order = "eed870c1-7b03-4810-80ee-4049d3712e24,a4d5e729-9bd6-4d03-9eb3-6cd1f6c640c5";
     "eed870c1-7b03-4810-80ee-4049d3712e24" = {
       Description = "Windows 11 RDP";
       adaptivesync = false;
@@ -192,6 +192,13 @@ in
       position = "1080,0";
       positionrule = 3;
       wmclass = "xfreerdp";
+      wmclassmatch = 1;
+    };
+    "a4d5e729-9bd6-4d03-9eb3-6cd1f6c640c5" = {
+      Description = "Factorio";
+      adaptivesync = false;
+      adaptivesyncrule = 2;
+      wmclass = "factorio";
       wmclassmatch = 1;
     };
   };

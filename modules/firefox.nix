@@ -55,6 +55,7 @@ in
       "browser.uidensity" = 1;
       "browser.compactmode.show" = true;
       "browser.toolbars.bookmarks.visibility" = "never";
+      "browser.download.useDownloadDir" = false;
       "browser.newtabpage.enabled" = true;
       "browser.newtabpage.activity-stream.showSearch" = true;
       "browser.newtabpage.activity-stream.hideLogo" = false;

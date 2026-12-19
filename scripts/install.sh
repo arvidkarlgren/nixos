@@ -68,6 +68,14 @@ fi
 if grep -q 'type = "luks";' "$DISKO_CONFIG"; then
   read -r -s -p "Set the target disk LUKS passphrase: " LUKS_PASSWORD
   printf '\n'
+  read -r -s -p "Confirm the target disk LUKS passphrase: " LUKS_PASSWORD_CONFIRM
+  printf '\n'
+  if [[ -z "$LUKS_PASSWORD" || "$LUKS_PASSWORD" != "$LUKS_PASSWORD_CONFIRM" ]]; then
+    unset LUKS_PASSWORD LUKS_PASSWORD_CONFIRM
+    printf 'LUKS passphrases must be non-empty and match.\n' >&2
+    exit 1
+  fi
+  unset LUKS_PASSWORD_CONFIRM
   HAS_LUKS=true
 else
   HAS_LUKS=false

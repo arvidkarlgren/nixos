@@ -187,6 +187,7 @@ in
           BottomLeft = "None";
           BottomRight = "None";
         };
+        configFile."kwinrc"."Effect-overview".BorderActivate = "";
         configFile."kwinrc".Plugins."move-and-followEnabled" = true;
 
         configFile."plasma-localerc".Formats = {

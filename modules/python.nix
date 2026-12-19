@@ -5,6 +5,8 @@
       pythonPackages.pip
       pythonPackages.pandas
       pythonPackages.matplotlib
+      pythonPackages.numpy
+      pythonPackages.scipy
       # Add more packages here
     ]))
   ];

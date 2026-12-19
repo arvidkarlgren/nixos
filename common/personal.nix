@@ -211,6 +211,7 @@ in
         };
       })
     else trilium-desktop)
+    veracrypt
     vlc
     vscode
     xhost
